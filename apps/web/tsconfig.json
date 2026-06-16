@@ -1,0 +1,10 @@
+{
+  // Extends the base config — inherits all the common settings
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // The frontend uses JSX (the HTML-like syntax inside React components).
+    // "react-jsx" tells TypeScript to handle it the modern React way.
+    "jsx": "react-jsx"
+  },
+  "include": ["src"]
+}

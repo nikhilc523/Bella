@@ -1,0 +1,39 @@
+{
+  // =============================================================
+  // Base TypeScript Config — shared by all packages
+  // =============================================================
+  // Every sub-package (bff, web, shared) will EXTEND this file.
+  // Common settings go here so we don't repeat them everywhere.
+  // =============================================================
+
+  "compilerOptions": {
+    // --- What JavaScript version to output ---
+    // "ES2022" is modern JS that Node 20+ understands natively.
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+
+    // --- Strictness ---
+    // "strict: true" turns on ALL the safety checks.
+    // This catches more bugs at compile time (before your code runs).
+    "strict": true,
+
+    // --- Quality of life ---
+    // Allow importing JSON files (like package.json)
+    "resolveJsonModule": true,
+    // Each file is treated as its own module (required for modern tools)
+    "isolatedModules": true,
+    // Don't actually compile — just check for errors (tools like tsx/vite handle compiling)
+    "noEmit": true,
+    // Allow importing from .ts files without specifying the extension
+    "allowImportingTsExtensions": true,
+
+    // --- Catch more mistakes ---
+    // Error if you forget to return a value in some branches of a function
+    "noImplicitReturns": true,
+    // Error if you forget a "case" in a switch statement
+    "noFallthroughCasesInSwitch": true,
+    // Skip type-checking node_modules (way faster)
+    "skipLibCheck": true
+  }
+}

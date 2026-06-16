@@ -1,0 +1,16 @@
+{
+  // =============================================================
+  // Root TypeScript Config — ties everything together
+  // =============================================================
+  // This doesn't compile anything itself. It just tells your IDE
+  // (like VS Code): "hey, there are 3 TypeScript projects in here,
+  // here's where to find them."
+  // =============================================================
+
+  "files": [],
+  "references": [
+    { "path": "packages/shared" },
+    { "path": "apps/bff" },
+    { "path": "apps/web" }
+  ]
+}

@@ -1,0 +1,46 @@
+# =============================================================
+# Docker Compose — starts MySQL and Redis with one command
+# =============================================================
+# Usage:
+#   Start:   docker compose -f infra/docker-compose.yml up -d
+#   Stop:    docker compose -f infra/docker-compose.yml down
+#   Logs:    docker compose -f infra/docker-compose.yml logs -f
+#
+# The "-d" flag means "detached" — runs in the background.
+# =============================================================
+
+services:
+  # ----- MySQL 8 (our database) -----
+  # Stores: students, conversations, turns, kb_articles
+  mysql:
+    image: mysql:8.0
+    container_name: bella-mysql
+    restart: unless-stopped
+    ports:
+      # "3306:3306" means: your computer's port 3306 → container's port 3306
+      # So your app connects to localhost:3306 and it reaches MySQL inside Docker.
+      - "3306:3306"
+    environment:
+      # These create the database and user when the container starts for the first time.
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: ella
+      MYSQL_USER: ella
+      MYSQL_PASSWORD: ella
+    volumes:
+      # This saves the database data to a "volume" so it survives container restarts.
+      # Without this, your data disappears every time you stop the container.
+      - mysql_data:/var/lib/mysql
+
+  # ----- Redis 7 (our cache) -----
+  # Stores: session data, rate limiting counters
+  redis:
+    image: redis:7-alpine
+    container_name: bella-redis
+    restart: unless-stopped
+    ports:
+      # Same idea: your computer's port 6379 → container's port 6379
+      - "6379:6379"
+
+# Named volumes — Docker manages the actual storage location for you
+volumes:
+  mysql_data:
