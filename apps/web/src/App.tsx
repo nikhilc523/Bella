@@ -21,9 +21,7 @@ export function App() {
 
       {/* Message area (empty for now) */}
       <div style={styles.messages}>
-        <p style={styles.placeholder}>
-          Chat will appear here in Phase 3.
-        </p>
+        <p style={styles.placeholder}>Chat will appear here in Phase 3.</p>
       </div>
 
       {/* Input area */}

@@ -19,7 +19,7 @@ services:
     ports:
       # "3306:3306" means: your computer's port 3306 → container's port 3306
       # So your app connects to localhost:3306 and it reaches MySQL inside Docker.
-      - "3306:3306"
+      - '3306:3306'
     environment:
       # These create the database and user when the container starts for the first time.
       MYSQL_ROOT_PASSWORD: rootpass
@@ -39,7 +39,7 @@ services:
     restart: unless-stopped
     ports:
       # Same idea: your computer's port 6379 → container's port 6379
-      - "6379:6379"
+      - '6379:6379'
 
 # Named volumes — Docker manages the actual storage location for you
 volumes:

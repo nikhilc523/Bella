@@ -8,9 +8,5 @@
   // =============================================================
 
   "files": [],
-  "references": [
-    { "path": "packages/shared" },
-    { "path": "apps/bff" },
-    { "path": "apps/web" }
-  ]
+  "references": [{ "path": "packages/shared" }, { "path": "apps/bff" }, { "path": "apps/web" }]
 }

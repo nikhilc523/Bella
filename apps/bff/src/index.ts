@@ -2,22 +2,27 @@
 // BFF (Backend For Frontend) — Main Entry Point
 // =============================================================
 // This is the server that the React frontend talks to.
-// Right now it only has one endpoint: GET /api/health
-// which just says "I'm alive."
+// It has two endpoints so far:
+//   GET  /api/health — "am I alive?" check
+//   POST /api/chat   — send a message → Dialogflow → get reply
 //
-// In later phases we'll add:
-//   POST /api/chat    — send messages to Dialogflow (Phase 2)
+// Coming later:
 //   POST /api/webhook — receive callbacks from Dialogflow (Phase 4)
 //   GET  /api/metrics — analytics dashboard data (Phase 5)
 //
 // Start with:  npm run dev --workspace=@bella/bff
 // =============================================================
 
+// IMPORTANT: config must be imported FIRST so dotenv loads
+// before anything else tries to read process.env
+import { config } from './config.js';
+
 import express from 'express';
 import type { HealthResponse } from '@bella/shared';
+import { logger } from './logger.js';
+import { chatRouter } from './routes/chat.js';
 
 const app = express();
-const PORT = process.env.PORT || 8080;
 
 // --- Middleware ---
 // express.json() tells Express: "when someone sends JSON in the
@@ -28,8 +33,6 @@ app.use(express.json());
 
 // Health check — the simplest possible endpoint.
 // Used by monitoring tools (and us) to confirm the server is running.
-// When you visit http://localhost:8080/api/health, you get back:
-//   { "status": "ok", "timestamp": "2026-06-14T..." }
 app.get('/api/health', (_req, res) => {
   const response: HealthResponse = {
     status: 'ok',
@@ -38,8 +41,13 @@ app.get('/api/health', (_req, res) => {
   res.json(response);
 });
 
+// Chat — the main endpoint. Receives user text, calls Dialogflow,
+// returns the bot's reply. See routes/chat.ts for the full logic.
+app.use('/api/chat', chatRouter);
+
 // --- Start the server ---
-app.listen(PORT, () => {
-  console.log(`BFF running on http://localhost:${PORT}`);
-  console.log(`Health check: http://localhost:${PORT}/api/health`);
+app.listen(config.port, () => {
+  logger.info({ port: config.port }, 'BFF running');
+  logger.info({ url: `http://localhost:${config.port}/api/health` }, 'Health check');
+  logger.info({ url: `http://localhost:${config.port}/api/chat` }, 'Chat endpoint');
 });

@@ -1,5 +1,4 @@
 > Personal practice project to mirror SEI's conversational-AI platform (Capella's "Ella" / Strayer's "Irving"). Goal: learn the real Dialogflow CX + Node + React shape before day one. Built locally, deployed to GCP. Feed this plan to Claude Code phase by phase.
-> 
 
 ## 1. Goal & scope
 
@@ -19,23 +18,22 @@ Build a small but architecturally-faithful student-support chatbot ("Ella-style"
 
 ## 3. Tech stack
 
-| Layer | Choice | Notes |
-| --- | --- | --- |
-| Web | React + Vite + TypeScript | Vite for fast local dev |
-| Server state | **TanStack Query (React Query)** | chat send mutation, retries, loading/error states; keep input + message list in plain React state |
-| Streaming | WebSocket (`ws`) or SSE | start with plain request/response, add streaming in Phase 6 |
-| Backend | Node + Express + TypeScript | the BFF + webhook |
-| Dialogflow | `@google-cloud/dialogflow-cx` | server-side only |
-| Validation | `zod` | validate inbound payloads |
-| DB | MySQL 8 (`mysql2`) | raw SQL migrations runner |
-| Cache | Redis (`ioredis`) | sessions + rate limit |
-| **Observability** | `pino` structured logs + per-turn `requestId`; optional OpenTelemetry → Cloud Trace | thread requestId BFF → Dialogflow → webhook |
-| Container | Docker + docker-compose | local: app + mysql + redis |
-| **CI/CD** | **GitHub Actions** | lint → typecheck → test → build → docker → deploy Cloud Run |
-| Tunnel | ngrok or cloudflared | expose local webhook to Dialogflow |
+| Layer             | Choice                                                                              | Notes                                                                                             |
+| ----------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Web               | React + Vite + TypeScript                                                           | Vite for fast local dev                                                                           |
+| Server state      | **TanStack Query (React Query)**                                                    | chat send mutation, retries, loading/error states; keep input + message list in plain React state |
+| Streaming         | WebSocket (`ws`) or SSE                                                             | start with plain request/response, add streaming in Phase 6                                       |
+| Backend           | Node + Express + TypeScript                                                         | the BFF + webhook                                                                                 |
+| Dialogflow        | `@google-cloud/dialogflow-cx`                                                       | server-side only                                                                                  |
+| Validation        | `zod`                                                                               | validate inbound payloads                                                                         |
+| DB                | MySQL 8 (`mysql2`)                                                                  | raw SQL migrations runner                                                                         |
+| Cache             | Redis (`ioredis`)                                                                   | sessions + rate limit                                                                             |
+| **Observability** | `pino` structured logs + per-turn `requestId`; optional OpenTelemetry → Cloud Trace | thread requestId BFF → Dialogflow → webhook                                                       |
+| Container         | Docker + docker-compose                                                             | local: app + mysql + redis                                                                        |
+| **CI/CD**         | **GitHub Actions**                                                                  | lint → typecheck → test → build → docker → deploy Cloud Run                                       |
+| Tunnel            | ngrok or cloudflared                                                                | expose local webhook to Dialogflow                                                                |
 
 > **GitLab note:** SEI uses GitLab CI/CD, not GitHub Actions. The concepts map 1:1 — GitHub `jobs`/`steps` ≈ GitLab `stages`/`jobs`, repo `secrets` ≈ GitLab CI/CD variables, both end in `gcloud run deploy`. Build on GitHub Actions for the free/easy path; skim a `.gitlab-ci.yml` example afterward so the vocabulary transfers.
-> 
 
 ## 4. Repo structure (monorepo)
 
@@ -56,72 +54,72 @@ ella-skeleton/
 
 ## 5. Prerequisites (you do these manually — Claude Code can't)
 
-- [ ]  Create a free **GCP project**, enable the **Dialogflow CX API**
-- [ ]  Create a **service account** with Dialogflow CX Client role; download JSON key to `apps/bff/.secrets/` (gitignored — never commit)
-- [ ]  Install: Node 20+, Docker, gcloud CLI, ngrok
-- [ ]  Create the Dialogflow CX **agent** in console (see §7) and note `PROJECT_ID`, `LOCATION`, `AGENT_ID`
+- [ ] Create a free **GCP project**, enable the **Dialogflow CX API**
+- [ ] Create a **service account** with Dialogflow CX Client role; download JSON key to `apps/bff/.secrets/` (gitignored — never commit)
+- [ ] Install: Node 20+, Docker, gcloud CLI, ngrok
+- [ ] Create the Dialogflow CX **agent** in console (see §7) and note `PROJECT_ID`, `LOCATION`, `AGENT_ID`
 
 ## 6. Phased build plan
 
 ### Phase 0 — Scaffold & tooling
 
-- [ ]  Init monorepo (npm/pnpm workspaces), TypeScript, ESLint, Prettier
-- [ ]  `infra/docker-compose.yml` with MySQL 8 + Redis 7
-- [ ]  `.env.example` (see §11) and gitignored `.env`
-- [ ]  Simple SQL migration runner (`mysql2` + ordered files in `infra/migrations/`)
-- [ ]  `apps/bff` Express skeleton with `GET /api/health`
-- [ ]  `apps/web` Vite React skeleton rendering an empty chat shell
-- [ ]  Commit
+- [ ] Init monorepo (npm/pnpm workspaces), TypeScript, ESLint, Prettier
+- [ ] `infra/docker-compose.yml` with MySQL 8 + Redis 7
+- [ ] `.env.example` (see §11) and gitignored `.env`
+- [ ] Simple SQL migration runner (`mysql2` + ordered files in `infra/migrations/`)
+- [ ] `apps/bff` Express skeleton with `GET /api/health`
+- [ ] `apps/web` Vite React skeleton rendering an empty chat shell
+- [ ] Commit
 
 ### Phase 1 — Dialogflow CX agent (manual + documented)
 
-- [ ]  Create agent **Ella** (region `us-central1`)
-- [ ]  Build **Financial Aid** flow and **Advising** flow (see §7)
-- [ ]  Add intents, entities, and one webhook-enabled route
-- [ ]  Test in the CX simulator; record agent IDs in `.env`
+- [ ] Create agent **Ella** (region `us-central1`)
+- [ ] Build **Financial Aid** flow and **Advising** flow (see §7)
+- [ ] Add intents, entities, and one webhook-enabled route
+- [ ] Test in the CX simulator; record agent IDs in `.env`
 
 ### Phase 2 — BFF core (detectIntent)
 
-- [ ]  `POST /api/chat` → `{ sessionId, text }` → call CX `detectIntent` → return `{ reply, intent, confidence }`
-- [ ]  Session manager: generate/track `sessionId`; mock auth resolving a fake `studentId`
-- [ ]  Attach `studentId` as a CX **session parameter** (server-side only)
-- [ ]  `pino` logging with `requestId` per turn (latencyMs, intent, confidence)
-- [ ]  `zod`-validate the request body
-- [ ]  Commit
+- [ ] `POST /api/chat` → `{ sessionId, text }` → call CX `detectIntent` → return `{ reply, intent, confidence }`
+- [ ] Session manager: generate/track `sessionId`; mock auth resolving a fake `studentId`
+- [ ] Attach `studentId` as a CX **session parameter** (server-side only)
+- [ ] `pino` logging with `requestId` per turn (latencyMs, intent, confidence)
+- [ ] `zod`-validate the request body
+- [ ] Commit
 
 ### Phase 3 — Web widget
 
-- [ ]  Chat UI: message list, input box, send button, typing indicator
-- [ ]  **TanStack Query** mutation → `/api/chat`; render loading / error / retry
-- [ ]  Render quick-reply chips and a "Talk to a human" button
-- [ ]  Plain React state for messages + input; Query for the server call
-- [ ]  Commit
+- [ ] Chat UI: message list, input box, send button, typing indicator
+- [ ] **TanStack Query** mutation → `/api/chat`; render loading / error / retry
+- [ ] Render quick-reply chips and a "Talk to a human" button
+- [ ] Plain React state for messages + input; Query for the server call
+- [ ] Commit
 
 ### Phase 4 — Webhook fulfillment
 
-- [ ]  `POST /api/webhook` handling Dialogflow CX webhook request format
-- [ ]  Verify a shared-secret header (reject calls without it)
-- [ ]  Read `studentId` from session params; look up mock disbursement date in MySQL
-- [ ]  Return CX fulfillment response (text + optional session param updates)
-- [ ]  Tunnel via ngrok; register the webhook URL in the CX agent
-- [ ]  Wire the Financial Aid "disbursement date" route to call it
-- [ ]  Commit
+- [ ] `POST /api/webhook` handling Dialogflow CX webhook request format
+- [ ] Verify a shared-secret header (reject calls without it)
+- [ ] Read `studentId` from session params; look up mock disbursement date in MySQL
+- [ ] Return CX fulfillment response (text + optional session param updates)
+- [ ] Tunnel via ngrok; register the webhook URL in the CX agent
+- [ ] Wire the Financial Aid "disbursement date" route to call it
+- [ ] Commit
 
 ### Phase 5 — Persistence & analytics
 
-- [ ]  Log every turn to `turns`; open/close rows in `conversations`; flag escalations
-- [ ]  `GET /api/metrics` → containment rate, escalation rate, top unmatched queries
-- [ ]  Small React analytics view consuming `/api/metrics` (TanStack Query)
-- [ ]  Commit
+- [ ] Log every turn to `turns`; open/close rows in `conversations`; flag escalations
+- [ ] `GET /api/metrics` → containment rate, escalation rate, top unmatched queries
+- [ ] Small React analytics view consuming `/api/metrics` (TanStack Query)
+- [ ] Commit
 
 ### Phase 6 — Streaming, hardening, CI/CD
 
-- [ ]  Swap `/api/chat` to WebSocket (or SSE) streaming for incremental replies
-- [ ]  Redis session cache + simple per-session rate limit
-- [ ]  Dockerfile for `bff`; production docker-compose profile
-- [ ]  `.github/workflows/ci.yml`: install → lint → typecheck → test → build → docker build → deploy Cloud Run
-- [ ]  Deploy BFF to **Cloud Run**, webhook to **Cloud Functions** (or keep on Cloud Run)
-- [ ]  Commit + tag `v1`
+- [ ] Swap `/api/chat` to WebSocket (or SSE) streaming for incremental replies
+- [ ] Redis session cache + simple per-session rate limit
+- [ ] Dockerfile for `bff`; production docker-compose profile
+- [ ] `.github/workflows/ci.yml`: install → lint → typecheck → test → build → docker build → deploy Cloud Run
+- [ ] Deploy BFF to **Cloud Run**, webhook to **Cloud Functions** (or keep on Cloud Run)
+- [ ] Commit + tag `v1`
 
 ## 7. Dialogflow CX agent design
 

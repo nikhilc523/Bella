@@ -1,14 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
-  "entry": [
-    "apps/bff/src/index.ts",
-    "apps/web/src/main.tsx"
-  ],
-  "ignorePatterns": [
-    "infra/migrations/**",
-    "**/dist/**",
-    "**/node_modules/**"
-  ],
+  "entry": ["apps/bff/src/index.ts", "apps/web/src/main.tsx"],
+  "ignorePatterns": ["infra/migrations/**", "**/dist/**", "**/node_modules/**"],
   "rules": {
     "unused-files": "error",
     "unused-exports": "warn",

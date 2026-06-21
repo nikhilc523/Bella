@@ -69,6 +69,7 @@ These hooks use **exit code 2** to block actions. If blocked, fix the issue and 
 ### Security skills (Trail of Bits)
 
 74 security skills from Trail of Bits are installed in `.agents/skills/`. Key ones:
+
 - **semgrep** — static analysis for known vulnerability patterns
 - **codeql** — deep cross-file security analysis
 - **differential-review** — security-focused PR review
@@ -88,12 +89,14 @@ Fallow (`fallow`) is installed as a dev dependency. It's a codebase intelligence
 unused code, duplication, complexity issues, and architecture violations — **before** they become problems.
 
 **When to run it:**
+
 - Before committing: `npx fallow audit` — checks what changed for issues
 - To find dead code: `npx fallow dead-code` — unused exports, files, dependencies
 - To find copy-paste: `npx fallow dupes` — duplicate code blocks
 - To check complexity: `npx fallow health` — functions that are too complex
 
 **Rules:**
+
 - Fix any `error`-level fallow findings before committing.
 - `warn`-level findings: fix if easy, otherwise note for the user.
 - See `AGENTS.md` for the full task matrix of when to run which fallow command.

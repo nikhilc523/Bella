@@ -49,9 +49,7 @@ async function migrate() {
 
   // --- Step 4: Read all .sql files from the migrations folder ---
   const migrationsDir = join(import.meta.dirname, 'migrations');
-  const files = (await readdir(migrationsDir))
-    .filter((f) => f.endsWith('.sql'))
-    .sort(); // sorting ensures 001 runs before 002, etc.
+  const files = (await readdir(migrationsDir)).filter((f) => f.endsWith('.sql')).sort(); // sorting ensures 001 runs before 002, etc.
 
   // --- Step 5: Run new migrations ---
   let count = 0;

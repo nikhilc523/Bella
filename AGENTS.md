@@ -28,19 +28,21 @@ This file gives coding agents project-specific context. Keep it short and update
 - Use `fallow list --entry-points --format json --quiet` and `fallow list --boundaries --format json --quiet` to inspect project shape.
 
 <!-- generated:task-matrix:start -->
-| When the agent is about to... | Run |
-|---|---|
-| delete an "unused" export or file | `fallow dead-code --trace <file>:<export>` |
-| delete an "unused" dependency | `fallow dead-code --trace-dependency <name>` |
-| commit or open a PR | `fallow audit --base <ref>` |
-| prioritize refactoring | `fallow health --hotspots --targets` |
-| ask who owns code | `fallow health --ownership` |
-| check untested-but-reachable code | `fallow health --coverage-gaps` |
-| consolidate duplication | `fallow dupes --trace dup:<fingerprint>` |
-| find feature flags | `fallow flags` |
-| surface security candidates | `fallow security` |
-| understand a finding | `fallow explain <issue-type>` |
-| scope a monorepo | `--workspace <glob> / --changed-workspaces <ref>` (global flags, prefix any command) |
+
+| When the agent is about to...     | Run                                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------------------ |
+| delete an "unused" export or file | `fallow dead-code --trace <file>:<export>`                                           |
+| delete an "unused" dependency     | `fallow dead-code --trace-dependency <name>`                                         |
+| commit or open a PR               | `fallow audit --base <ref>`                                                          |
+| prioritize refactoring            | `fallow health --hotspots --targets`                                                 |
+| ask who owns code                 | `fallow health --ownership`                                                          |
+| check untested-but-reachable code | `fallow health --coverage-gaps`                                                      |
+| consolidate duplication           | `fallow dupes --trace dup:<fingerprint>`                                             |
+| find feature flags                | `fallow flags`                                                                       |
+| surface security candidates       | `fallow security`                                                                    |
+| understand a finding              | `fallow explain <issue-type>`                                                        |
+| scope a monorepo                  | `--workspace <glob> / --changed-workspaces <ref>` (global flags, prefix any command) |
+
 <!-- generated:task-matrix:end -->
 
 ## Agent Rules
